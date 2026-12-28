@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Claudester</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Claudester">
+<meta name="theme-color" content="#ffd02e">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffd02e;--ink:#1b1420;--paper:#fff8df;--hot:#e5264b;--soft:#f2bd00}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:auto;min-height:100dvh;padding:calc(12px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom))}
+h1{font-size:44px;line-height:1;margin:8px 0;font-weight:800}h2{font-size:26px;line-height:1.1;margin:8px 0;font-weight:800}h3{font-size:17px;margin:22px 0 8px}
+p{margin:6px 0 12px}
+button{font-family:inherit;font-weight:600;font-size:16px;line-height:1.2;color:var(--ink);background:var(--paper);border:0;border-radius:12px;min-height:44px;padding:10px 14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.main{background:var(--ink);color:#fff;width:100%;min-height:54px;font-size:18px}
+.hot{background:var(--hot);color:#fff}
+.on{background:var(--ink);color:#fff}
+.row{display:flex;gap:8px;align-items:center}.row>.grow{flex:1}.wrap{flex-wrap:wrap}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:2px solid var(--soft)}
+.step{display:flex;align-items:center;gap:4px}.step b{width:34px;text-align:center;font-size:20px}.step button{width:44px;padding:0;font-size:22px}
+input{font:600 16px Rubik,system-ui;width:100%;min-height:44px;border:0;border-radius:12px;padding:8px 12px;background:var(--paper);color:var(--ink)}
+label{font-size:14px}select{display:block;font:600 18px Rubik,system-ui;width:100%;min-height:48px;border:0;border-radius:12px;padding:8px 12px;background:var(--paper);color:var(--ink)}
+.hist{display:flex;align-items:flex-end;gap:1px;height:64px;margin-bottom:8px}.hist i{flex:1;background:var(--soft);border-radius:1px}.hist .in{background:var(--hot)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.seg button{padding:8px 4px;font-size:15px}
+.bar{position:fixed;inset:auto 0 0;background:var(--bg);padding:10px 16px calc(12px + env(safe-area-inset-bottom));z-index:3}.bar>div{max-width:448px;margin:auto}
+.players{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px 8px;scrollbar-width:none}
+.players button{flex:none;text-align:left;font-size:15px;padding:7px 12px}.players small{display:block;font-weight:400;font-size:13px}
+.deck{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 14px}
+.disc{width:190px;height:190px;border-radius:50%;padding:0;background:repeating-radial-gradient(circle,#1b1420 0 4px,#30263a 5px 6px);display:grid;place-items:center}
+.disc span{width:88px;height:88px;border-radius:50%;background:var(--hot);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
+.disc.count span{font-size:44px}
+.disc{position:relative;overflow:hidden}.disc span{position:relative}
+.disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff0 0 8%,#ffffff4d 14%,#fff0 20% 58%,#ffffff4d 64%,#fff0 70%)}
+.disc.spin::before{animation:s 2.4s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+.prog{width:190px;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--ink)}
+.tl{display:grid;gap:5px}
+.card{display:flex;gap:12px;align-items:center;border-radius:12px;padding:7px 12px;color:#fff;min-height:48px}
+.card b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.card span{font-size:14px;line-height:1.25;overflow-wrap:anywhere}.card strong{display:block}.card em{display:block;font-style:normal;font-weight:600}.big em{margin-top:10px;font-size:20px}
+.tip{display:inline-block;background:var(--hot);color:#fff;font-weight:600;border-radius:12px;padding:8px 14px;margin:0 0 8px}
+.gap{background:none;border:2px dashed var(--ink);width:100%;padding:6px 10px;font-size:15px}
+.gap.sel{background:var(--ink);color:#fff;border-style:solid}
+.gap.taken{opacity:1;border-style:solid;background:var(--paper)}
+.big{flex-direction:column;align-items:flex-start;gap:4px;padding:18px;border-radius:18px;margin:10px 0}.big b{font-size:72px;line-height:.95}.big span{font-size:18px}
+.note{background:var(--paper);border-radius:12px;padding:10px 12px;margin:8px 0}
+.sheet{position:fixed;inset:0;background:#1b1420b8;z-index:5;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:480px;max-height:86dvh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+a{color:inherit}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<audio id="au" playsinline preload="auto"></audio>
+
+<script>
+/* ---------- SONGS: year first released | artist | title | pack ----------
+   Years are the first release, as a single or on an album. Edit, add or remove lines freely. */
+const RAW = `
+1954|Bill Haley & His Comets|Rock Around the Clock
+1955|Little Richard|Tutti Frutti
+1955|Fats Domino|Ain't That a Shame
+1956|Harry Belafonte|Day-O (The Banana Boat Song)
+1956|Elvis Presley|Heartbreak Hotel
+1956|Renato Carosone|Tu vuò fà l'americano|it
+1957|Elvis Presley|Jailhouse Rock
+1957|Jerry Lee Lewis|Great Balls of Fire
+1958|Chuck Berry|Johnny B. Goode
+1958|Ritchie Valens|La Bamba
+1958|Domenico Modugno|Nel blu, dipinto di blu|it
+1959|Mina|Tintarella di luna|it
+1959|Adriano Celentano|Il tuo bacio è come un rock|it
+1960|Chubby Checker|The Twist
+1960|Mina|Il cielo in una stanza|it
+1961|Ben E. King|Stand by Me
+1961|Ray Charles|Hit the Road Jack
+1961|Adriano Celentano|24.000 baci|it
+1962|Little Eva|The Loco-Motion
+1962|Gianni Morandi|Andavo a cento all'ora|it
+1963|The Beach Boys|Surfin' U.S.A.
+1963|The Beatles|She Loves You
+1963|Johnny Cash|Ring of Fire
+1963|Gino Paoli|Sapore di sale|it
+1963|Edoardo Vianello|I Watussi|it
+1964|Roy Orbison|Oh, Pretty Woman
+1964|The Animals|The House of the Rising Sun
+1964|Bobby Solo|Una lacrima sul viso|it
+1964|Gigliola Cinquetti|Non ho l'età|it
+1965|The Rolling Stones|(I Can't Get No) Satisfaction
+1965|James Brown|I Got You (I Feel Good)
+1965|Bob Dylan|Like a Rolling Stone
+1965|Nancy Sinatra|These Boots Are Made for Walkin'
+1965|The Mamas & The Papas|California Dreamin'
+1966|The Beach Boys|Good Vibrations
+1966|The Monkees|I'm a Believer
+1966|Percy Sledge|When a Man Loves a Woman
+1966|The Rolling Stones|Paint It, Black
+1966|Caterina Caselli|Nessuno mi può giudicare|it
+1966|Adriano Celentano|Il ragazzo della via Gluck|it
+1967|Aretha Franklin|Respect
+1967|The Doors|Light My Fire
+1967|The Turtles|Happy Together
+1967|Louis Armstrong|What a Wonderful World
+1967|Equipe 84|29 settembre|it
+1967|Fausto Leali|A chi|it
+1968|The Beatles|Hey Jude
+1968|Steppenwolf|Born to Be Wild
+1968|Adriano Celentano|Azzurro|it
+1968|Patty Pravo|La bambola|it
+1969|Neil Diamond|Sweet Caroline
+1969|David Bowie|Space Oddity
+1969|Frank Sinatra|My Way
+1969|Iva Zanicchi|Zingara|it
+1969|Lucio Battisti|Acqua azzurra, acqua chiara|it
+1970|The Beatles|Let It Be
+1970|Elton John|Your Song
+1970|Mungo Jerry|In the Summertime
+1970|Creedence Clearwater Revival|Have You Ever Seen the Rain
+1970|Ornella Vanoni|L'appuntamento|it
+1970|Gianni Morandi|Occhi di ragazza|it
+1971|John Lennon|Imagine
+1971|Led Zeppelin|Stairway to Heaven
+1971|Don McLean|American Pie
+1971|John Denver|Take Me Home, Country Roads
+1971|Lucio Dalla|4/3/1943|it
+1971|Lucio Battisti|La canzone del sole|it
+1972|Stevie Wonder|Superstition
+1972|Deep Purple|Smoke on the Water
+1972|Carly Simon|You're So Vain
+1972|Lucio Battisti|Il mio canto libero|it
+1972|Nomadi|Io vagabondo|it
+1972|Mina|Parole parole|it
+1973|Dolly Parton|Jolene
+1973|Billy Joel|Piano Man
+1973|Bob Dylan|Knockin' on Heaven's Door
+1973|Cugini di Campagna|Anima mia|it
+1974|ABBA|Waterloo
+1974|Lynyrd Skynyrd|Sweet Home Alabama
+1974|Carl Douglas|Kung Fu Fighting
+1974|Barry White|You're the First, the Last, My Everything
+1974|Riccardo Cocciante|Bella senz'anima|it
+1975|Queen|Bohemian Rhapsody
+1975|Pink Floyd|Wish You Were Here
+1975|ABBA|Mamma Mia
+1975|Francesco De Gregori|Rimmel|it
+1975|Rino Gaetano|Ma il cielo è sempre più blu|it
+1976|Eagles|Hotel California
+1976|ABBA|Dancing Queen
+1976|The Trammps|Disco Inferno
+1976|Boney M.|Daddy Cool
+1976|Riccardo Cocciante|Margherita|it
+1976|Angelo Branduardi|Alla fiera dell'est|it
+1977|Bee Gees|Stayin' Alive
+1977|Queen|We Will Rock You
+1977|Donna Summer|I Feel Love
+1977|Fleetwood Mac|Dreams
+1977|David Bowie|Heroes
+1977|Umberto Tozzi|Ti amo|it
+1977|Alan Sorrenti|Figli delle stelle|it
+1977|Pino Daniele|Napule è|it
+1978|Gloria Gaynor|I Will Survive
+1978|Village People|Y.M.C.A.
+1978|Chic|Le Freak
+1978|Blondie|Heart of Glass
+1978|The Police|Roxanne
+1978|Raffaella Carrà|Tanti auguri|it
+1978|Rino Gaetano|Gianna|it
+1978|Antonello Venditti|Sotto il segno dei pesci|it
+1979|Pink Floyd|Another Brick in the Wall, Pt. 2
+1979|Sister Sledge|We Are Family
+1979|The Knack|My Sharona
+1979|KISS|I Was Made for Lovin' You
+1979|The Buggles|Video Killed the Radio Star
+1979|Michael Jackson|Don't Stop 'Til You Get Enough
+1979|Vasco Rossi|Albachiara|it
+1979|Umberto Tozzi|Gloria|it
+1979|Lucio Dalla|L'anno che verrà|it
+1979|Loredana Bertè|E la luna bussò|it
+1980|AC/DC|Back in Black
+1980|Kool & The Gang|Celebration
+1980|Diana Ross|Upside Down
+1980|Queen|Another One Bites the Dust
+1980|Dolly Parton|9 to 5
+1980|Gianni Togni|Luna|it
+1980|Umberto Tozzi|Stella stai|it
+1980|Edoardo Bennato|Sono solo canzonette|it
+1981|Soft Cell|Tainted Love
+1981|Journey|Don't Stop Believin'
+1981|The Rolling Stones|Start Me Up
+1981|Queen & David Bowie|Under Pressure
+1981|Phil Collins|In the Air Tonight
+1981|Ricchi e Poveri|Sarà perché ti amo|it
+1981|Loretta Goggi|Maledetta primavera|it
+1981|Franco Battiato|Centro di gravità permanente|it
+1981|Paolo Conte|Via con me|it
+1982|Survivor|Eye of the Tiger
+1982|Toto|Africa
+1982|Michael Jackson|Billie Jean
+1982|Dexys Midnight Runners|Come On Eileen
+1982|Culture Club|Do You Really Want to Hurt Me
+1982|The Weather Girls|It's Raining Men
+1982|Loredana Bertè|Non sono una signora|it
+1982|Al Bano & Romina Power|Felicità|it
+1982|Franco Battiato|Voglio vederti danzare|it
+1983|The Police|Every Breath You Take
+1983|Eurythmics|Sweet Dreams (Are Made of This)
+1983|Cyndi Lauper|Girls Just Want to Have Fun
+1983|Culture Club|Karma Chameleon
+1983|Irene Cara|Flashdance... What a Feeling
+1983|Nena|99 Luftballons
+1983|Toto Cutugno|L'italiano|it
+1983|Vasco Rossi|Vita spericolata|it
+1983|Matia Bazar|Vacanze romane|it
+1983|Righeira|Vamos a la playa|it
+1983|Francesco De Gregori|La donna cannone|it
+1984|Prince|Purple Rain
+1984|Wham!|Wake Me Up Before You Go-Go
+1984|Bruce Springsteen|Dancing in the Dark
+1984|Alphaville|Forever Young
+1984|Madonna|Like a Virgin
+1984|Antonello Venditti|Notte prima degli esami|it
+1984|Eros Ramazzotti|Terra promessa|it
+1984|Fiordaliso|Non voglio mica la luna|it
+1985|Tears for Fears|Everybody Wants to Rule the World
+1985|Dire Straits|Money for Nothing
+1985|Simple Minds|Don't You (Forget About Me)
+1985|Kate Bush|Running Up That Hill
+1985|Righeira|L'estate sta finendo|it
+1985|Matia Bazar|Ti sento|it
+1986|Europe|The Final Countdown
+1986|Bon Jovi|Livin' on a Prayer
+1986|The Bangles|Walk Like an Egyptian
+1986|Cyndi Lauper|True Colors
+1986|Gianna Nannini|Bello e impossibile|it
+1986|Lucio Dalla|Caruso|it
+1987|Rick Astley|Never Gonna Give You Up
+1987|Whitney Houston|I Wanna Dance with Somebody (Who Loves Me)
+1987|Guns N' Roses|Sweet Child O' Mine
+1987|U2|With or Without You
+1987|Bill Medley & Jennifer Warnes|(I've Had) The Time of My Life
+1988|Tracy Chapman|Fast Car
+1988|Bobby McFerrin|Don't Worry Be Happy
+1988|Enya|Orinoco Flow
+1988|Massimo Ranieri|Perdere l'amore|it
+1988|Antonello Venditti|In questo mondo di ladri|it
+1989|Madonna|Like a Prayer
+1989|Kaoma|Lambada
+1989|Technotronic|Pump Up the Jam
+1989|Tina Turner|The Best
+1989|Mia Martini|Almeno tu nell'universo|it
+1989|Zucchero|Diavolo in me|it
+1990|Sinéad O'Connor|Nothing Compares 2 U
+1990|Vanilla Ice|Ice Ice Baby
+1990|MC Hammer|U Can't Touch This
+1990|Depeche Mode|Enjoy the Silence
+1990|Scorpions|Wind of Change
+1990|AC/DC|Thunderstruck
+1990|Madonna|Vogue
+1990|Litfiba|El diablo|it
+1990|Lucio Dalla|Attenti al lupo|it
+1990|Pooh|Uomini soli|it
+1991|Nirvana|Smells Like Teen Spirit
+1991|R.E.M.|Losing My Religion
+1991|Red Hot Chili Peppers|Under the Bridge
+1991|Guns N' Roses|November Rain
+1991|Metallica|Nothing Else Matters
+1991|U2|One
+1991|Ligabue|Urlando contro il cielo|it
+1992|Whitney Houston|I Will Always Love You
+1992|Radiohead|Creep
+1992|Snow|Informer
+1992|Ace of Base|All That She Wants
+1992|R.E.M.|Everybody Hurts
+1992|SNAP!|Rhythm Is a Dancer
+1992|Rage Against the Machine|Killing in the Name
+1992|883|Hanno ucciso l'uomo ragno|it
+1992|Luca Carboni|Mare mare|it
+1993|Haddaway|What Is Love
+1993|Corona|The Rhythm of the Night
+1993|Culture Beat|Mr. Vain
+1993|Aerosmith|Cryin'
+1993|Ace of Base|The Sign
+1993|Laura Pausini|La solitudine|it
+1993|883|Come mai|it
+1994|The Cranberries|Zombie
+1994|Mariah Carey|All I Want for Christmas Is You
+1994|Rednex|Cotton Eye Joe
+1994|Green Day|Basket Case
+1994|Wet Wet Wet|Love Is All Around
+1994|Bon Jovi|Always
+1994|Ambra Angiolini|T'appartengo|it
+1994|Jovanotti|Piove|it
+1995|Oasis|Wonderwall
+1995|Coolio|Gangsta's Paradise
+1995|Alanis Morissette|Ironic
+1995|No Doubt|Don't Speak
+1995|Robert Miles|Children
+1995|Scatman John|Scatman (Ski-Ba-Bop-Ba-Dop-Bop)
+1995|Take That|Back for Good
+1995|Ligabue|Certe notti|it
+1995|Andrea Bocelli|Con te partirò|it
+1995|Gianluca Grignani|Destinazione paradiso|it
+1995|Jovanotti|L'ombelico del mondo|it
+1995|883|Gli anni|it
+1996|Spice Girls|Wannabe
+1996|Toni Braxton|Un-Break My Heart
+1996|The Cardigans|Lovefool
+1996|Eros Ramazzotti|Più bella cosa|it
+1996|Franco Battiato|La cura|it
+1996|Vasco Rossi|Sally|it
+1996|Articolo 31|Tranqi Funky|it
+1997|The Verve|Bitter Sweet Symphony
+1997|Aqua|Barbie Girl
+1997|Céline Dion|My Heart Will Go On
+1997|Natalie Imbruglia|Torn
+1997|Backstreet Boys|Everybody (Backstreet's Back)
+1997|Robbie Williams|Angels
+1997|Eagle-Eye Cherry|Save Tonight
+1997|Nek|Laura non c'è|it
+1997|Paola & Chiara|Amici come prima|it
+1997|Niccolò Fabi|Capelli|it
+1998|Cher|Believe
+1998|Britney Spears|...Baby One More Time
+1998|Eiffel 65|Blue (Da Ba Dee)
+1998|Lenny Kravitz|Fly Away
+1998|Fatboy Slim|Praise You
+1998|Vengaboys|Boom, Boom, Boom, Boom!!
+1998|The Goo Goo Dolls|Iris
+1998|Mina & Adriano Celentano|Acqua e sale|it
+1999|Backstreet Boys|I Want It That Way
+1999|Red Hot Chili Peppers|Californication
+1999|Moby|Porcelain
+1999|Lou Bega|Mambo No. 5 (A Little Bit of...)
+1999|Ricky Martin|Livin' la Vida Loca
+1999|blink-182|All the Small Things
+1999|Santana|Smooth
+1999|Lùnapop|50 Special|it
+1999|Alex Britti|Oggi sono io|it
+1999|Adriano Celentano|L'emozione non ha voce|it
+2000|Eminem|The Real Slim Shady
+2000|Coldplay|Yellow
+2000|Linkin Park|In the End
+2000|Britney Spears|Oops!... I Did It Again
+2000|Daft Punk|One More Time
+2000|Bon Jovi|It's My Life
+2000|Modjo|Lady (Hear Me Tonight)
+2000|U2|Beautiful Day
+2000|Subsonica|Tutti i miei sbagli|it
+2000|Paola & Chiara|Vamos a bailar (Esta vida nueva)|it
+2000|Carmen Consoli|Parole di burro|it
+2001|Kylie Minogue|Can't Get You Out of My Head
+2001|Alicia Keys|Fallin'
+2001|Nickelback|How You Remind Me
+2001|Sophie Ellis-Bextor|Murder on the Dancefloor
+2001|Shakira|Whenever, Wherever
+2001|Gorillaz|Clint Eastwood
+2001|Tiziano Ferro|Xdono|it
+2001|Elisa|Luce (Tramonti a nord est)|it
+2001|Raf|Infinito|it
+2002|Eminem|Lose Yourself
+2002|Avril Lavigne|Complicated
+2002|Las Ketchup|The Ketchup Song (Aserejé)
+2002|Vanessa Carlton|A Thousand Miles
+2002|Robbie Williams|Feel
+2002|Nelly|Dilemma
+2002|Daniele Silvestri|Salirò|it
+2003|The White Stripes|Seven Nation Army
+2003|OutKast|Hey Ya!
+2003|Beyoncé|Crazy in Love
+2003|O-Zone|Dragostea Din Tei
+2003|Linkin Park|Numb
+2003|Black Eyed Peas|Where Is the Love?
+2003|50 Cent|In da Club
+2003|Evanescence|Bring Me to Life
+2003|The Killers|Mr. Brightside
+2003|Britney Spears|Toxic
+2003|Caparezza|Fuori dal tunnel|it
+2003|Tiziano Ferro|Sere nere|it
+2003|Le Vibrazioni|Dedicato a te|it
+2004|USHER|Yeah!
+2004|Green Day|Boulevard of Broken Dreams
+2004|Eric Prydz|Call on Me
+2004|Daddy Yankee|Gasolina
+2004|Akon|Lonely
+2005|Gorillaz|Feel Good Inc.
+2005|The Pussycat Dolls|Don't Cha
+2005|Rihanna|Pon de Replay
+2005|Madonna|Hung Up
+2005|Negramaro|Mentre tutto scorre|it
+2005|Povia|I bambini fanno "ooh..."|it
+2006|Amy Winehouse|Rehab
+2006|Shakira|Hips Don't Lie
+2006|Gnarls Barkley|Crazy
+2006|Snow Patrol|Chasing Cars
+2006|Justin Timberlake|SexyBack
+2006|Nelly Furtado|Maneater
+2006|Elisa|Eppure sentire (Un senso di te)|it
+2006|Zero Assoluto|Svegliarsi la mattina|it
+2006|Gianna Nannini|Sei nell'anima|it
+2007|Rihanna|Umbrella
+2007|MIKA|Grace Kelly
+2007|Alicia Keys|No One
+2007|Leona Lewis|Bleeding Love
+2007|Amy Macdonald|This Is the Life
+2008|Coldplay|Viva la Vida
+2008|Lady Gaga|Poker Face
+2008|Katy Perry|I Kissed a Girl
+2008|Kings of Leon|Sex on Fire
+2008|Beyoncé|Single Ladies (Put a Ring on It)
+2008|Duffy|Mercy
+2008|Jason Mraz|I'm Yours
+2008|Giusy Ferreri|Non ti scordar mai di me|it
+2008|Jovanotti|A te|it
+2008|Caparezza|Vieni a ballare in Puglia|it
+2009|The Black Eyed Peas|I Gotta Feeling
+2009|Lady Gaga|Bad Romance
+2009|Owl City|Fireflies
+2009|Train|Hey, Soul Sister
+2009|David Guetta|When Love Takes Over
+2009|Ke$ha|TiK ToK
+2009|Arisa|Sincerità|it
+2009|Stromae|Alors on danse
+2010|Adele|Rolling in the Deep
+2010|Shakira|Waka Waka (This Time for Africa)
+2010|Bruno Mars|Just the Way You Are
+2010|Katy Perry|Firework
+2010|Duck Sauce|Barbra Streisand
+2010|Fabri Fibra|Tranne te|it
+2010|Valerio Scanu|Per tutte le volte che|it
+2011|LMFAO|Party Rock Anthem
+2011|Gotye|Somebody That I Used to Know
+2011|Carly Rae Jepsen|Call Me Maybe
+2011|Adele|Someone Like You
+2011|Avicii|Levels
+2011|Rihanna|We Found Love
+2011|Maroon 5|Moves Like Jagger
+2011|Coldplay|Paradise
+2011|Roberto Vecchioni|Chiamami ancora amore|it
+2012|PSY|Gangnam Style
+2012|Lorde|Royals
+2012|Icona Pop|I Love It
+2012|Lana Del Rey|Summertime Sadness
+2012|Bruno Mars|Locked Out of Heaven
+2012|The Lumineers|Ho Hey
+2012|Passenger|Let Her Go
+2012|Emma|Non è l'inferno|it
+2013|Daft Punk|Get Lucky
+2013|Avicii|Wake Me Up
+2013|Pharrell Williams|Happy
+2013|John Legend|All of Me
+2013|Miley Cyrus|Wrecking Ball
+2013|OneRepublic|Counting Stars
+2013|Hozier|Take Me to Church
+2013|Arctic Monkeys|Do I Wanna Know?
+2013|Marco Mengoni|L'essenziale|it
+2014|Mark Ronson|Uptown Funk
+2014|Taylor Swift|Shake It Off
+2014|Sia|Chandelier
+2014|Ed Sheeran|Thinking Out Loud
+2014|Meghan Trainor|All About That Bass
+2014|Clean Bandit|Rather Be
+2014|Sam Smith|Stay with Me
+2014|Cesare Cremonini|Logico #1|it
+2014|Marco Mengoni|Guerriero|it
+2015|Adele|Hello
+2015|Justin Bieber|Sorry
+2015|Major Lazer|Lean On
+2015|Lukas Graham|7 Years
+2015|Twenty One Pilots|Stressed Out
+2015|Wiz Khalifa|See You Again
+2015|Jovanotti|L'estate addosso|it
+2015|Baby K|Roma-Bangkok|it
+2015|Il Volo|Grande amore|it
+2015|Sia|Cheap Thrills
+2016|Justin Timberlake|CAN'T STOP THE FEELING!
+2016|Drake|One Dance
+2016|The Chainsmokers|Closer
+2016|Clean Bandit|Rockabye
+2016|Fabio Rovazzi|Andiamo a comandare|it
+2016|Thegiornalisti|Completamente|it
+2016|J-AX|Vorrei ma non posto|it
+2017|Ed Sheeran|Shape of You
+2017|Luis Fonsi|Despacito
+2017|Imagine Dragons|Believer
+2017|Dua Lipa|New Rules
+2017|J Balvin|Mi Gente
+2017|Portugal. The Man|Feel It Still
+2017|Camila Cabello|Havana
+2017|Francesco Gabbani|Occidentali's Karma|it
+2017|Thegiornalisti|Riccione|it
+2017|Coez|La musica non c'è|it
+2017|Ultimo|Pianeti|it
+2018|Lady Gaga|Shallow
+2018|Panic! At The Disco|High Hopes
+2018|Lewis Capaldi|Someone You Loved
+2018|Ariana Grande|thank u, next
+2018|Lo Stato Sociale|Una vita in vacanza|it
+2018|Ghali|Cara Italia|it
+2018|Måneskin|Torna a casa|it
+2019|The Weeknd|Blinding Lights
+2019|Billie Eilish|bad guy
+2019|Tones and I|Dance Monkey
+2019|Shawn Mendes|Señorita
+2019|Harry Styles|Watermelon Sugar
+2019|Maroon 5|Memories
+2019|Dua Lipa|Don't Start Now
+2019|Mahmood|Soldi|it
+2019|Boomdabash|Mambo salentino|it
+2020|Dua Lipa|Levitating
+2020|Glass Animals|Heat Waves
+2020|BTS|Dynamite
+2020|The Weeknd|Save Your Tears
+2020|Diodato|Fai rumore|it
+2020|Pinguini Tattici Nucleari|Ringo Starr|it
+2020|Ernia|Superclassico|it
+2021|Ed Sheeran|Bad Habits
+2021|Olivia Rodrigo|drivers license
+2021|Adele|Easy on Me
+2021|The Kid LAROI|STAY
+2021|Måneskin|I WANNA BE YOUR SLAVE
+2021|Elton John|Cold Heart (PNAU Remix)
+2021|Måneskin|ZITTI E BUONI|it
+2021|Colapesce|Musica leggerissima|it
+2021|Madame|VOCE|it
+2021|Pinguini Tattici Nucleari|Pastello bianco|it
+2022|Harry Styles|As It Was
+2022|Taylor Swift|Anti-Hero
+2022|Lizzo|About Damn Time
+2022|David Guetta|I'm Good (Blue)
+2022|Rema|Calm Down
+2022|Sam Smith|Unholy
+2022|Mahmood|Brividi|it
+2022|Dargen D'Amico|Dove si balla|it
+2022|La Rappresentante di Lista|Ciao ciao|it
+2022|Elodie|Bagno a mezzanotte|it
+2023|Miley Cyrus|Flowers
+2023|Dua Lipa|Houdini
+2023|Teddy Swims|Lose Control
+2023|Olivia Rodrigo|vampire
+2023|Marco Mengoni|Due vite|it
+2023|Lazza|CENERE|it
+2023|Tananai|TANGO|it
+2024|Sabrina Carpenter|Espresso
+2024|Billie Eilish|BIRDS OF A FEATHER
+2024|Benson Boone|Beautiful Things
+2024|ROSÉ|APT.
+2024|Lady Gaga|Die With A Smile
+2024|Hozier|Too Sweet
+2024|Annalisa|Sinceramente|it
+2024|Angelina Mango|La noia|it
+2024|Mahmood|TUTA GOLD|it
+2024|Tony Effe|SESSO E SAMBA|it
+2025|Alex Warren|Ordinary
+2025|Bad Bunny|DtMF
+2025|Lady Gaga|Abracadabra
+2025|HUNTR/X|Golden
+2025|Olly|Balorda nostalgia|it
+2025|Lucio Corsi|Volevo essere un duro|it
+2025|Giorgia|La cura per me|it`;
+/* ---------- MOVIES & TV: year of the SONG | artist | title | movies or shows ; separated | t if it is a theme | other names music services use ----------
+   For themes, naming the movie is enough. In "other names", A~B means: titled A, with B somewhere in the title or album. */
+const RAW_FILM = `
+1939|Judy Garland|Over the Rainbow|Il mago di Oz (The Wizard of Oz)
+1952|Gene Kelly|Singin' in the Rain|Cantando sotto la pioggia (Singin' in the Rain); Arancia meccanica
+1953|Marilyn Monroe|Diamonds Are a Girl's Best Friend|Gli uomini preferiscono le bionde
+1956|Doris Day|Que Sera, Sera|L'uomo che sapeva troppo||Whatever Will Be, Will Be
+1956|Renato Carosone|Tu vuò fà l'americano|La baia di Napoli; Il talento di Mr. Ripley
+1958|Chuck Berry|Johnny B. Goode|Ritorno al futuro
+1959|Percy Faith|Theme from A Summer Place|Scandalo al sole (A Summer Place)|t|The Theme from A Summer Place
+1960|Bernard Herrmann|Psycho Prelude|Psycho|t|Prelude~Psycho; Main Title~Psycho
+1961|Ben E. King|Stand by Me|Stand by Me – Ricordo di un'estate
+1961|Henry Mancini|Moon River|Colazione da Tiffany
+1962|John Barry|James Bond Theme|Agente 007 – Licenza di uccidere; tutta la saga di 007|t|The James Bond Theme
+1962|Dick Dale|Misirlou|Pulp Fiction
+1962|The Contours|Do You Love Me|Dirty Dancing
+1963|Henry Mancini|The Pink Panther Theme|La Pantera Rosa|t|The Pink Panther
+1963|The Ronettes|Be My Baby|Dirty Dancing; Mean Streets
+1963|Nino Rota|La passerella di addio|8½|t|La passerella d'addio; Otto e mezzo
+1964|Ennio Morricone|Per un pugno di dollari|Per un pugno di dollari|t|Titoli~pugno di dollari; A Fistful of Dollars; Theme from A Fistful of Dollars
+1964|Shirley Bassey|Goldfinger|Agente 007 – Missione Goldfinger|t
+1964|Roy Orbison|Oh, Pretty Woman|Pretty Woman
+1964|Julie Andrews|Supercalifragilisticexpialidocious|Mary Poppins
+1965|The Beatles|Help!|Aiuto! (Help!)
+1965|Nina Simone|Sinnerman|Gioco a due (The Thomas Crown Affair)
+1965|Nina Simone|Feeling Good|Quasi amici; Perfect Days
+1965|The Mamas & The Papas|California Dreamin'|Hong Kong Express; Forrest Gump
+1965|Nancy Sinatra|These Boots Are Made for Walkin'|Full Metal Jacket
+1965|The Righteous Brothers|Unchained Melody|Ghost
+1965|Simon & Garfunkel|The Sound of Silence|Il laureato; Watchmen||The Sounds of Silence
+1966|Ennio Morricone|The Good, the Bad and the Ugly|Il buono, il brutto, il cattivo|t|Il buono, il brutto, il cattivo; Main Title~buono; Titoli~buono
+1966|Lalo Schifrin|Mission: Impossible|Mission: Impossible (serie TV e film)|t|Mission: Impossible Theme; Theme from Mission: Impossible; Main Title~Mission Impossible
+1966|Neal Hefti|Batman Theme|Batman (serie TV anni 60)|t
+1966|Luis Bacalov|Django|Django; Django Unchained|t
+1966|Nancy Sinatra|Bang Bang (My Baby Shot Me Down)|Kill Bill: Volume 1
+1966|The Rolling Stones|Paint It, Black|Full Metal Jacket; L'avvocato del diavolo
+1966|Percy Sledge|When a Man Loves a Woman|Platoon; Amarsi (When a Man Loves a Woman)
+1967|The Doors|The End|Apocalypse Now
+1967|Louis Armstrong|What a Wonderful World|Good Morning, Vietnam; Madagascar
+1967|Frankie Valli|Can't Take My Eyes Off You|Il cacciatore; Jersey Boys
+1967|Van Morrison|Brown Eyed Girl|A letto con il nemico
+1967|Phil Harris|The Bare Necessities|Il libro della giungla
+1968|Simon & Garfunkel|Mrs. Robinson|Il laureato; Forrest Gump
+1968|Harry Nilsson|Everybody's Talkin'|Un uomo da marciapiede; Forrest Gump
+1968|Steppenwolf|Born to Be Wild|Easy Rider
+1968|Aretha Franklin|I Say a Little Prayer|Il matrimonio del mio migliore amico
+1968|Piero Umiliani|Mah Nà Mah Nà|Svezia, inferno e paradiso; I Muppet||Mah-Nà Mah-Nà; Mahna Mahna; Manah Manah
+1969|Creedence Clearwater Revival|Bad Moon Rising|Un lupo mannaro americano a Londra
+1969|Creedence Clearwater Revival|Fortunate Son|Forrest Gump; Die Hard – Vivere o morire
+1969|B.J. Thomas|Raindrops Keep Fallin' on My Head|Butch Cassidy; Spider-Man 2; Forrest Gump
+1969|David Bowie|Space Oddity|I sogni segreti di Walter Mitty
+1969|Norman Greenbaum|Spirit in the Sky|Apollo 13
+1970|Led Zeppelin|Immigrant Song|School of Rock; Thor: Ragnarok; Shrek terzo
+1970|Derek & The Dominos|Layla|Quei bravi ragazzi
+1970|Francis Lai|Theme from Love Story|Love Story|t|Love Story; Theme~Love Story
+1970|Franco Micalizzi|Lo chiamavano Trinità|Lo chiamavano Trinità; Django Unchained|t|Trinity; Trinity Titoli; Titoli~Trinit; They Call Me Trinity
+1970|Nicola Di Bari|La prima cosa bella|La prima cosa bella
+1970|Ornella Vanoni|L'appuntamento|Ocean's Twelve
+1971|Isaac Hayes|Theme from Shaft|Shaft|t
+1971|John Denver|Take Me Home, Country Roads|Kingsman – Il cerchio d'oro; La truffa dei Logan (Logan Lucky)
+1971|Elton John|Tiny Dancer|Quasi famosi
+1972|Nino Rota|The Godfather Waltz|Il padrino|t|Main Title~Godfather; Love Theme~Godfather; Il padrino
+1972|Stealers Wheel|Stuck in the Middle with You|Le iene (Reservoir Dogs)
+1972|Liza Minnelli|Cabaret|Cabaret
+1972|Lou Reed|Perfect Day|Trainspotting; Perfect Days
+1973|Paul McCartney & Wings|Live and Let Die|Agente 007 – Vivi e lascia morire; Shrek terzo
+1973|Bob Dylan|Knockin' on Heaven's Door|Pat Garrett e Billy Kid
+1973|Barbra Streisand|The Way We Were|Come eravamo
+1973|Mike Oldfield|Tubular Bells|L'esorcista|t|Tubular Bells, Pt. 1; Tubular Bells Pt. I
+1973|Lynyrd Skynyrd|Free Bird|Forrest Gump; Kingsman – Secret Service
+1973|Nino Rota|Amarcord|Amarcord|t|Titoli~Amarcord
+1974|Oliver Onions|Dune Buggy|...altrimenti ci arrabbiamo!
+1974|Blue Swede|Hooked on a Feeling|Le iene (Reservoir Dogs); Guardiani della Galassia
+1974|Lynyrd Skynyrd|Sweet Home Alabama|Tutta colpa dell'amore (Sweet Home Alabama); Forrest Gump
+1974|Carl Douglas|Kung Fu Fighting|Kung Fu Panda
+1975|John Williams|Theme from Jaws|Lo squalo (Jaws)|t|Main Title~Jaws; Jaws Main Theme; Jaws Theme; Jaws; Main Title and First Victim
+1975|Queen|Bohemian Rhapsody|Bohemian Rhapsody; Fusi di testa (Wayne's World)
+1975|Goblin|Profondo rosso|Profondo rosso|t|Deep Red
+1975|Eric Carmen|All by Myself|Il diario di Bridget Jones
+1976|Bill Conti|Gonna Fly Now|Rocky|t
+1976|ABBA|Dancing Queen|Mamma Mia!; Le nozze di Muriel
+1976|Oliver Onions|Sandokan|Sandokan (serie TV)|t
+1977|John Williams|Star Wars Main Title|Guerre stellari (Star Wars)|t|Star Wars; Main Title~Star Wars; Star Wars Main Theme; Star Wars Theme
+1977|Bee Gees|Stayin' Alive|La febbre del sabato sera; L'aereo più pazzo del mondo; Madagascar
+1977|Queen|We Will Rock You|Il destino di un cavaliere
+1977|David Bowie|Heroes|Noi siamo infinito; Christiane F.; Jojo Rabbit
+1977|Iggy Pop|Lust for Life|Trainspotting
+1977|Fleetwood Mac|The Chain|Guardiani della Galassia Vol. 2; Tonya
+1977|Electric Light Orchestra|Mr. Blue Sky|Guardiani della Galassia Vol. 2
+1977|Umberto Tozzi|Ti amo|La casa di carta
+1977|Goblin|Suspiria|Suspiria|t
+1978|John Travolta|You're the One That I Want|Grease
+1978|John Travolta|Summer Nights|Grease
+1978|John Williams|Theme from Superman|Superman|t|Superman March; Main Title~Superman; Superman; Main Title March~Superman; Superman Theme
+1978|John Carpenter|Halloween Theme|Halloween|t|Halloween; Main Title~Halloween
+1978|Queen|Don't Stop Me Now|L'alba dei morti dementi; Hardcore!
+1978|Warren Zevon|Werewolves of London|Il colore dei soldi
+1978|Actarus|Ufo Robot|Atlas Ufo Robot – Goldrake|t
+1978|Elisabetta Viviani|Heidi|Heidi|t
+1979|La Banda dei Bucanieri|Capitan Harlock|Capitan Harlock|t
+1979|The Clash|London Calling|Billy Elliot; 007 – La morte può attendere
+1979|Donna Summer|Hot Stuff|Full Monty; Sopravvissuto – The Martian
+1979|Monty Python|Always Look on the Bright Side of Life|Brian di Nazareth; Qualcosa è cambiato
+1980|Dolly Parton|9 to 5|Dalle 9 alle 5... orario continuato (9 to 5); Deadpool 2
+1980|Irene Cara|Fame|Saranno famosi (Fame)|t
+1980|Blondie|Call Me|American Gigolò
+1980|Richard Sanderson|Reality|Il tempo delle mele
+1980|The Blues Brothers|Everybody Needs Somebody to Love|The Blues Brothers
+1980|John Williams|The Imperial March|L'Impero colpisce ancora|t
+1980|Joan Jett|Bad Reputation|Freaks and Geeks; Shrek; 10 cose che odio di te
+1981|Vangelis|Chariots of Fire|Momenti di gloria (Chariots of Fire)|t|Titles; Titles~Chariots
+1981|John Williams|Raiders March|I predatori dell'arca perduta (Indiana Jones)|t|The Raiders March; Main Title~Raiders; Indiana Jones Theme
+1981|Christopher Cross|Arthur's Theme (Best That You Can Do)|Arturo (Arthur)|t
+1981|Journey|Don't Stop Believin'|I Soprano; Glee; Rock of Ages
+1981|Phil Collins|In the Air Tonight|Risky Business; Miami Vice; Una notte da leoni
+1981|Paolo Conte|Via con me|French Kiss; Ricette d'amore
+1981|Queen & David Bowie|Under Pressure|Aftersun
+1981|The Cramps|Goo Goo Muck|Mercoledì (Wednesday)
+1982|Survivor|Eye of the Tiger|Rocky III
+1982|Joe Cocker & Jennifer Warnes|Up Where We Belong|Ufficiale e gentiluomo
+1982|The Clash|Should I Stay or Should I Go|Stranger Things
+1982|Stu Phillips|Knight Rider Theme|Supercar (Knight Rider)|t|Knight Rider; Main Title~Knight Rider; Theme from Knight Rider
+1982|John Williams|Flying Theme|E.T. l'extra-terrestre|t|Flying; Theme from E.T.; E.T. Flying Theme
+1982|Stadio|Grande figlio di puttana|Borotalco
+1983|Irene Cara|Flashdance... What a Feeling|Flashdance
+1983|Michael Sembello|Maniac|Flashdance
+1983|Mike Post|The A-Team|A-Team|t|Theme from The A-Team; A-Team Theme; The A-Team Theme
+1983|Paul Engemann|Push It to the Limit|Scarface||Scarface (Push It to the Limit)
+1984|Ray Parker Jr.|Ghostbusters|Ghostbusters – Acchiappafantasmi|t
+1984|Kenny Loggins|Footloose|Footloose|t
+1984|Harold Faltermeyer|Axel F|Beverly Hills Cop|t
+1984|Limahl|Never Ending Story|La storia infinita; Stranger Things|t|The NeverEnding Story; NeverEnding Story
+1984|Stevie Wonder|I Just Called to Say I Love You|La signora in rosso
+1984|Phil Collins|Against All Odds (Take a Look at Me Now)|Due vite in gioco (Against All Odds)
+1984|Prince|Purple Rain|Purple Rain
+1984|Joe Esposito|You're the Best|Per vincere domani – The Karate Kid
+1985|Huey Lewis & The News|The Power of Love|Ritorno al futuro
+1985|Alan Silvestri|Back to the Future|Ritorno al futuro|t|Main Title~Back to the Future; Back to the Future Overture; Back to the Future Theme; Overture~Back to the Future
+1985|Simple Minds|Don't You (Forget About Me)|Breakfast Club; Voices (Pitch Perfect)
+1985|Tina Turner|We Don't Need Another Hero (Thunderdome)|Mad Max – Oltre la sfera del tuono
+1985|Duran Duran|A View to a Kill|007 – Bersaglio mobile
+1985|Kate Bush|Running Up That Hill|Stranger Things
+1985|Cyndi Lauper|The Goonies 'R' Good Enough|I Goonies
+1985|Lionel Richie|Say You, Say Me|Il sole a mezzanotte
+1985|Cristina D'Avena|Kiss Me Licia|Kiss Me Licia|t
+1985|Cristina D'Avena|Occhi di gatto|Occhi di gatto|t
+1986|Berlin|Take My Breath Away|Top Gun
+1986|Kenny Loggins|Danger Zone|Top Gun; Top Gun: Maverick
+1986|Peter Cetera|Glory of Love|Karate Kid II – La storia continua...
+1986|Queen|Princes of the Universe|Highlander – L'ultimo immortale
+1986|Ennio Morricone|Gabriel's Oboe|Mission (The Mission)|t
+1987|Bill Medley & Jennifer Warnes|(I've Had) The Time of My Life|Dirty Dancing; Crazy, Stupid, Love
+1987|Eric Carmen|Hungry Eyes|Dirty Dancing
+1987|Starship|Nothing's Gonna Stop Us Now|Mannequin
+1987|Los Lobos|La Bamba|La Bamba|t
+1987|Madonna|Who's That Girl|Who's That Girl|t
+1987|Belinda Carlisle|Heaven Is a Place on Earth|Black Mirror (San Junipero)
+1987|Depeche Mode|Never Let Me Down Again|The Last of Us
+1988|Pixies|Where Is My Mind?|Fight Club
+1988|The Beach Boys|Kokomo|Cocktail
+1988|Bobby McFerrin|Don't Worry Be Happy|Cocktail
+1988|Ennio Morricone|Nuovo Cinema Paradiso|Nuovo Cinema Paradiso|t|Cinema Paradiso; Tema d'amore~Paradiso; Love Theme~Paradiso
+1989|Danny Elfman|The Simpsons Theme|I Simpson|t|The Simpsons Main Title Theme; The Simpsons; Main Title~Simpsons
+1989|Danny Elfman|The Batman Theme|Batman (Tim Burton)|t|Batman Theme; Main Title~Batman
+1989|Samuel E. Wright|Under the Sea|La sirenetta
+1990|Roxette|It Must Have Been Love|Pretty Woman
+1990|Cher|The Shoop Shoop Song (It's in His Kiss)|Sirene (Mermaids)
+1990|Angelo Badalamenti|Twin Peaks Theme|I segreti di Twin Peaks|t|Twin Peaks; Theme from Twin Peaks
+1990|DJ Jazzy Jeff|The Fresh Prince of Bel-Air|Willy, il principe di Bel-Air|t|Yo Home to Bel-Air; Yo Home to Bel Air
+1991|Bryan Adams|(Everything I Do) I Do It for You|Robin Hood – Principe dei ladri
+1991|Angela Lansbury|Beauty and the Beast|La bella e la bestia|t
+1991|The Commitments|Mustang Sally|The Commitments
+1991|Pino Daniele|Quando|Pensavo fosse amore... invece era un calesse
+1992|Whitney Houston|I Will Always Love You|Guardia del corpo (The Bodyguard)
+1992|Urge Overkill|Girl, You'll Be a Woman Soon|Pulp Fiction
+1992|Annie Lennox|Love Song for a Vampire|Dracula di Bram Stoker
+1992|Brad Kane|A Whole New World|Aladdin||A Whole New World (Aladdin's Theme)
+1992|Eric Clapton|Tears in Heaven|Effetto allucinante (Rush)
+1993|Bruce Springsteen|Streets of Philadelphia|Philadelphia
+1993|John Williams|Theme from Jurassic Park|Jurassic Park|t|Jurassic Park Theme; Welcome to Jurassic Park
+1993|John Williams|Theme from Schindler's List|Schindler's List|t|Schindler's List Theme; Schindler's List
+1993|Mark Snow|The X-Files Theme|X-Files|t|The X-Files; X-Files Theme; Materia Primoris; Theme from The X-Files
+1994|Elton John|Can You Feel the Love Tonight|Il re leone
+1994|Carmen Twillie|Circle of Life|Il re leone
+1994|Nathan Lane|Hakuna Matata|Il re leone
+1994|Wet Wet Wet|Love Is All Around|Quattro matrimoni e un funerale
+1994|Alan Silvestri|Forrest Gump Suite|Forrest Gump|t|Main Title~Forrest Gump; I'm Forrest... Forrest Gump; Forrest Gump Theme
+1994|Seal|Kiss from a Rose|Batman Forever
+1995|Coolio|Gangsta's Paradise|Pensieri pericolosi; Sonic – Il film
+1995|Randy Newman|You've Got a Friend in Me|Toy Story
+1995|The Rembrandts|I'll Be There for You|Friends
+1995|James Horner|For the Love of a Princess|Braveheart|t
+1995|Tina Turner|GoldenEye|007 – GoldenEye|t
+1996|The Cardigans|Lovefool|Romeo + Giulietta di William Shakespeare
+1996|The Wonders|That Thing You Do!|Music Graffiti (That Thing You Do!)
+1996|Paula Cole|I Don't Want to Wait|Dawson's Creek
+1997|Céline Dion|My Heart Will Go On|Titanic
+1997|Nicola Piovani|La vita è bella|La vita è bella|t|Life Is Beautiful
+1997|Will Smith|Men in Black|Men in Black|t
+1997|Sixpence None the Richer|Kiss Me|Kiss Me (She's All That); Dawson's Creek
+1997|Alabama 3|Woke Up This Morning|I Soprano
+1998|Aerosmith|I Don't Want to Miss a Thing|Armageddon
+1998|The Goo Goo Dolls|Iris|City of Angels; Deadpool & Wolverine
+1998|Christina Aguilera|Reflection|Mulan
+1998|Ligabue|Ho perso le parole|Radiofreccia
+1998|Carmen Consoli|L'ultimo bacio|L'ultimo bacio
+1999|Ronan Keating|When You Say Nothing at All|Notting Hill
+1999|Elvis Costello|She|Notting Hill
+1999|Smash Mouth|All Star|Shrek; Mystery Men
+1999|Phil Collins|You'll Be in My Heart|Tarzan
+2000|Hans Zimmer|Now We Are Free|Il gladiatore|t
+2000|LeAnn Rimes|Can't Fight the Moonlight|Le ragazze del Coyote Ugly
+2000|Destiny's Child|Independent Women|Charlie's Angels||Independent Women, Pt. 1; Independent Women Pt. I
+2001|Yann Tiersen|Comptine d'un autre été, l'après-midi|Il favoloso mondo di Amélie|t|Comptine d'un autre été; Comptine d'un autre été: L'après-midi
+2001|Howard Shore|Concerning Hobbits|Il Signore degli Anelli – La Compagnia dell'Anello|t
+2001|John Williams|Hedwig's Theme|Harry Potter e la pietra filosofale|t
+2001|Christina Aguilera|Lady Marmalade|Moulin Rouge!
+2001|Rufus Wainwright|Hallelujah|Shrek
+2001|Gabrielle|Out of Reach|Il diario di Bridget Jones
+2001|Sophie Ellis-Bextor|Murder on the Dancefloor|Saltburn
+2002|Eminem|Lose Yourself|8 Mile
+2002|Vanessa Carlton|A Thousand Miles|White Chicks
+2002|Chad Kroeger|Hero|Spider-Man
+2002|Phantom Planet|California|The O.C.
+2003|Klaus Badelt|He's a Pirate|La maledizione della prima luna (Pirati dei Caraibi)|t
+2003|Evanescence|Bring Me to Life|Daredevil
+2003|Tiziano Ferro|Sere nere|Tre metri sopra il cielo
+2003|The Handsome Family|Far from Any Road|True Detective
+2004|Counting Crows|Accidentally in Love|Shrek 2
+2004|Vasco Rossi|Un senso|Non ti muovere
+2006|Chris Cornell|You Know My Name|Casino Royale
+2006|High School Musical Cast|We're All in This Together|High School Musical
+2006|Beyoncé|Listen|Dreamgirls
+2006|Muse|Supermassive Black Hole|Twilight
+2007|Linkin Park|What I've Done|Transformers
+2007|Barenaked Ladies|Big Bang Theory Theme|The Big Bang Theory|t|The Big Bang Theory Theme; The Big Bang Theory
+2007|M.I.A.|Paper Planes|The Millionaire (Slumdog Millionaire)
+2008|A.R. Rahman|Jai Ho|The Millionaire (Slumdog Millionaire)
+2008|Carter Burwell|Bella's Lullaby|Twilight|t
+2009|Leona Lewis|I See You|Avatar||I See You (Theme from Avatar)
+2010|Hans Zimmer|Time|Inception|t
+2010|Kavinsky|Nightcall|Drive
+2011|Christina Perri|A Thousand Years|The Twilight Saga: Breaking Dawn – Parte 1
+2011|Ramin Djawadi|Game of Thrones|Il Trono di Spade (Game of Thrones)|t|Main Title~Game of Thrones; Game of Thrones Theme; Game of Thrones Main Title
+2011|Bob Sinclar|Far l'amore|La grande bellezza
+2012|Adele|Skyfall|Skyfall|t
+2012|Alan Silvestri|The Avengers|The Avengers|t
+2012|Anne Hathaway|I Dreamed a Dream|Les Misérables
+2012|Anna Kendrick|Cups|Voices (Pitch Perfect)
+2013|Idina Menzel|Let It Go|Frozen – Il regno di ghiaccio
+2013|Lana Del Rey|Young and Beautiful|Il grande Gatsby
+2013|Pharrell Williams|Happy|Cattivissimo me 2
+2013|Regina Spektor|You've Got Time|Orange Is the New Black
+2014|Hans Zimmer|Cornfield Chase|Interstellar|t
+2014|Tegan and Sara|Everything Is AWESOME!!!|The Lego Movie
+2015|Wiz Khalifa|See You Again|Fast & Furious 7
+2015|Ellie Goulding|Love Me Like You Do|Cinquanta sfumature di grigio
+2015|Sam Smith|Writing's on the Wall|Spectre
+2015|Rodrigo Amarante|Tuyo|Narcos|t
+2015|Jovanotti|L'estate addosso|L'estate addosso
+2016|Twenty One Pilots|Heathens|Suicide Squad
+2016|Justin Timberlake|CAN'T STOP THE FEELING!|Trolls
+2016|Ryan Gosling & Emma Stone|City of Stars|La La Land
+2016|Kyle Dixon & Michael Stein|Stranger Things|Stranger Things|t|Stranger Things Theme
+2016|Auli'i Cravalho|How Far I'll Go|Oceania (Moana)
+2016|Shakira|Try Everything|Zootropolis
+2016|Michael Kiwanuka|Cold Little Heart|Big Little Lies
+2017|Cecilia Krull|My Life Is Going On|La casa di carta
+2017|Keala Settle|This Is Me|The Greatest Showman
+2017|Anthony Gonzalez|Un Poco Loco|Coco
+2017|Sufjan Stevens|Mystery of Love|Chiamami col tuo nome
+2018|Kendrick Lamar|All the Stars|Black Panther
+2018|Lady Gaga|Shallow|A Star Is Born
+2018|Post Malone|Sunflower|Spider-Man: Un nuovo universo
+2018|Nicholas Britell|Succession|Succession|t|Main Title Theme~Succession; Succession Main Title Theme
+2019|Ludwig Göransson|The Mandalorian|The Mandalorian|t
+2019|Idina Menzel|Into the Unknown|Frozen II – Il segreto di Arendelle
+2020|Billie Eilish|No Time To Die|No Time to Die|t
+2020|Checco Zalone|Immigrato|Tolo Tolo
+2021|Carolina Gaitán|We Don't Talk About Bruno|Encanto
+2021|Jung Jae Il|Way Back then|Squid Game|t
+2022|Lady Gaga|Hold My Hand|Top Gun: Maverick
+2022|OneRepublic|I Ain't Worried|Top Gun: Maverick
+2022|Danny Elfman|Wednesday Main Titles|Mercoledì (Wednesday)|t|Main Titles~Wednesday; Wednesday Main Title
+2022|Rihanna|Lift Me Up|Black Panther: Wakanda Forever
+2023|Ryan Gosling|I'm Just Ken|Barbie
+2023|Billie Eilish|What Was I Made For?|Barbie
+2023|Dua Lipa|Dance The Night|Barbie
+2024|Cynthia Erivo|Defying Gravity|Wicked
+2025|HUNTR/X|Golden|KPop Demon Hunters`;
+const SONGS = [
+  ...RAW.trim().split('\n').map(l => { const [y, artist, title, pack] = l.split('|'); return { year: +y, artist, title, pack: pack || 'intl' }; }),
+  ...RAW_FILM.trim().split('\n').map(l => { const [y, artist, title, films, t, also] = l.split('|'); return { year: +y, artist, title, pack: 'film', films: films.split(';').map(x => x.trim()), theme: t === 't', also: also ? also.split(';').map(x => x.trim()) : [] }; })
+].map((s, id) => ({ id, ...s }));
+</script>
+
+<script id="engine">
+/* ---------- RULES: no screen or sound code in here ---------- */
+const TRADE = 3;
+const MODES = {
+  original: { label: 'Original', start: 2, text: 'Place the song correctly to keep it. Name artist and title to earn a token.', film: 'Place the song correctly to keep it. Name the title and a movie to earn a token.' },
+  pro: { label: 'Pro', start: 5, text: 'You must also name artist and title to win or steal a card. Tokens cannot be earned.', film: 'You must also name the title and a movie to win or steal a card. Tokens cannot be earned.' },
+  expert: { label: 'Expert', start: 3, text: 'You must name artist, title and the exact year to win or steal. Tokens cannot be earned.', film: 'You must name the title, a movie and the exact year of the song to win or steal. Tokens cannot be earned.' },
+  coop: { label: 'Co-op', start: 5, text: 'One shared timeline. Every mistake costs a token, and at zero you lose.' }
+};
+function createEngine(songs, rng = Math.random) {
+  const year = id => songs[id].year;
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const coop = g => g.opt.mode === 'coop';
+  const strict = g => g.opt.mode === 'pro' || g.opt.mode === 'expert';
+  const active = g => g.players[g.turn];
+  const need = (ok, msg) => { if (!ok) throw new Error(msg); };
+
+  // Same year on either side is valid, so neighbours are compared with <= and >=.
+  const fits = (tl, gap, y) => (gap === 0 || year(tl[gap - 1]) <= y) && (gap === tl.length || year(tl[gap]) >= y);
+  const insert = (tl, id) => { let i = tl.findIndex(c => year(c) > year(id)); tl.splice(i < 0 ? tl.length : i, 0, id); };
+
+  function draw(g) {
+    if (!g.deck.length) { g.deck = shuffle(g.discard); g.discard = []; }
+    return g.deck.length ? g.deck.pop() : null;
+  }
+  function checkWin(g, p) { if (g.phase !== 'over' && p.cards.length >= g.opt.win) { g.phase = 'over'; g.winners = [p.id]; } }
+  function newSong(g) {
+    g.song = draw(g); g.gap = null; g.calls = []; g.result = null; g.heard = false;
+    if (g.song === null) { // every card is in play: most cards wins
+      g.phase = 'over';
+      const m = Math.max(...g.players.map(p => p.cards.length));
+      g.winners = coop(g) ? [] : g.players.filter(p => p.cards.length === m).map(p => p.id);
+    } else g.phase = 'listen';
+  }
+  function newGame(opt) {
+    const ids = songs.filter(s => opt.packs.includes(s.pack) && s.year >= (opt.from ?? 0) && s.year <= (opt.to ?? 9999)).map(s => s.id);
+    const names = opt.mode === 'coop' ? ['Your team'] : opt.names;
+    need(opt.mode === 'coop' || names.length >= 2, 'At least two players are needed');
+    need(opt.start <= opt.max, 'Starting tokens exceed the maximum');
+    need(opt.mode !== 'coop' || opt.start >= 1, 'Co-op needs at least one token');
+    need(opt.win >= 2, 'At least two cards are needed to win');
+    need(ids.length >= names.length * 2 + 2, 'Not enough songs for this many players. Widen the years or add a music pack.');
+    const g = { opt, deck: shuffle(ids), discard: [], turn: 0, winners: null, starters: null };
+    g.players = names.map((name, id) => ({ id, name, tokens: opt.start, cards: [draw(g)] }));
+    if (names.length > 1) { // oldest card starts; ties draw again; cards go back
+      let inn = g.players.map(p => p.id), first = null, tries = 0;
+      while (inn.length > 1 && tries++ < 20) {
+        const got = inn.map(id => ({ id, card: draw(g) }));
+        first ??= got.map(x => ({ id: x.id, year: year(x.card) }));
+        const old = Math.min(...got.map(x => year(x.card)));
+        inn = got.filter(x => year(x.card) === old).map(x => x.id);
+        g.deck.push(...got.map(x => x.card)); shuffle(g.deck);
+      }
+      g.turn = inn[0]; g.starters = first;
+    }
+    newSong(g);
+    return g;
+  }
+  const canSkip = g => g.phase === 'listen' && !coop(g) && active(g).tokens >= 1;
+  function skip(g) { need(canSkip(g), 'Cannot skip'); active(g).tokens--; g.discard.push(g.song); newSong(g); }
+  // For a song with no playable clip: free swap, and the song leaves the game.
+  function replaceSong(g) { need(g.phase === 'listen', 'Too late'); newSong(g); }
+  function place(g, gap) {
+    need(g.phase === 'listen', 'Not now'); need(gap >= 0 && gap <= active(g).cards.length, 'Bad position');
+    g.gap = gap; g.phase = 'calls';
+  }
+  function unplace(g) { need(g.phase === 'calls' && !g.calls.length, 'Too late'); g.gap = null; g.phase = 'listen'; }
+  const canCall = (g, pid) => g.phase === 'calls' && !coop(g) && pid !== g.turn && g.players[pid].tokens >= 1 &&
+    !g.calls.some(c => c.pid === pid) && g.calls.length < active(g).cards.length;
+  function call(g, pid, gap) {
+    need(canCall(g, pid), 'Cannot steal'); need(gap >= 0 && gap <= active(g).cards.length, 'Bad position');
+    need(gap !== g.gap && !g.calls.some(c => c.gap === gap), 'Position taken');
+    g.players[pid].tokens--; g.calls.push({ pid, gap }); // the token is spent, right or wrong
+  }
+  function reveal(g) { need(g.phase === 'calls', 'Not now'); g.phase = 'judge'; }
+  // Whose spoken answer matters for this card?
+  function judgeList(g) {
+    if (coop(g)) return [];
+    if (!strict(g)) return [g.turn];
+    const y = year(g.song), tl = active(g).cards;
+    return [...(fits(tl, g.gap, y) ? [g.turn] : []), ...g.calls.filter(c => fits(tl, c.gap, y)).map(c => c.pid)];
+  }
+  function resolve(g, named) { // named: ids of players who said everything correctly
+    need(g.phase === 'judge', 'Not now');
+    const p = active(g), y = year(g.song), said = id => !strict(g) || named.includes(id);
+    const placed = fits(p.cards, g.gap, y);
+    const r = { placed, to: null, token: false, lost: false };
+    if (g.opt.mode === 'original' && named.includes(p.id) && p.tokens < g.opt.max) { p.tokens++; r.token = true; }
+    if (placed && said(p.id)) r.to = p.id;
+    else { const c = g.calls.find(c => fits(p.cards, c.gap, y) && said(c.pid)); if (c) r.to = c.pid; }
+    if (r.to === null) { g.discard.push(g.song); if (coop(g)) { p.tokens--; r.lost = true; } }
+    else insert(g.players[r.to].cards, g.song);
+    g.result = r; g.phase = 'done';
+    if (r.to !== null) checkWin(g, g.players[r.to]);
+    if (coop(g) && p.tokens <= 0) { g.phase = 'over'; g.winners = []; }
+  }
+  function next(g) { need(g.phase === 'done', 'Not now'); g.turn = (g.turn + 1) % g.players.length; newSong(g); }
+  const hear = g => { g.heard = true; };
+  // Anyone may trade, on any turn, but only before the song is heard. Trading reopens after the result.
+  const canTrade = (g, pid) => g.opt.trade && !coop(g) && g.players[pid].tokens >= TRADE &&
+    ((g.phase === 'listen' && !g.heard) || g.phase === 'done');
+  function trade(g, pid) {
+    need(canTrade(g, pid), 'Cannot trade');
+    const id = draw(g); need(id !== null, 'No cards left');
+    const p = g.players[pid]; p.tokens -= TRADE; insert(p.cards, id); checkWin(g, p);
+    return id;
+  }
+  return { newGame, hear, canSkip, skip, replaceSong, place, unplace, canCall, call, reveal, judgeList, resolve, next, canTrade, trade, fits, active, coop, strict };
+}
+if (typeof module !== 'undefined') module.exports = { createEngine, MODES, TRADE };
+</script>
+
+<script id="sound">
+/* ---------- SOUND: finds a 30-second clip and plays it ---------- */
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
+const BAD = /karaoke|tribute|\bcover\b|originally performed|in the style of|instrumental|\blive\b|dal vivo|remix|re-?recorded|new recording/i;
+// Same title once spaces, brackets, "- Remastered" and "feat." are ignored; the first-named artist must match.
+const squash = s => norm(s.replace(/\$/g, 's')).replace(/\bpart\b/g, 'pt').replace(/^the /, '').replace(/ /g, '');
+const core = s => squash(s.replace(/\s+-\s.*$/, '').replace(/\s*[([].*?[)\]]/g, ' ').replace(/\s(feat|ft)\.?\s.*$/i, '')) || squash(s);
+function sameTitle(x, want) {
+  const [t, hint] = want.split('~');
+  return (core(x.title) === core(t) || squash(x.title) === squash(t)) && (!hint || squash(x.title + ' ' + (x.album || '')).includes(squash(hint)));
+}
+function pickClip(list, song) {
+  const lead = song.artist.split(' & ')[0], a = squash(lead), word = ' ' + norm(lead.replace(/\$/g, 's')).replace(/^the /, '') + ' ';
+  const own = BAD.test(song.title); // a few originals really are remixes
+  return list.find(x => x.url && (own || !BAD.test(x.title + ' ' + (x.album || ''))) &&
+    (squash(x.artist).startsWith(a) || (' ' + norm(x.artist.replace(/\$/g, 's')) + ' ').includes(word)) &&
+    [song.title, ...(song.also || [])].some(t => sameTitle(x, t)))?.url || null;
+}
+let jn = 0;
+function jsonp(url) {
+  return new Promise((ok, no) => {
+    const cb = 'annata_cb' + (++jn), s = document.createElement('script');
+    const end = (f, v) => { clearTimeout(t); s.remove(); window[cb] = () => {}; f(v); };
+    const t = setTimeout(() => end(no, new Error('timeout')), 7000);
+    window[cb] = d => end(ok, d);
+    s.onerror = () => end(no, new Error('blocked'));
+    s.src = url + '&callback=' + cb; document.head.append(s);
+  });
+}
+const SOURCES = [
+  { name: 'Apple', find: async s => {
+    const d = await jsonp('https://itunes.apple.com/search?media=music&entity=song&country=IT&limit=25&term=' + encodeURIComponent(s.artist + ' ' + s.title));
+    if (!d || !d.results) throw new Error('bad reply');
+    return pickClip(d.results.map(r => ({ artist: r.artistName || '', title: r.trackName || '', album: r.collectionName, url: r.previewUrl })), s);
+  } },
+  { name: 'Deezer', find: async s => {
+    const d = await jsonp('https://api.deezer.com/search?output=jsonp&limit=25&q=' + encodeURIComponent(s.artist + ' ' + s.title));
+    if (!d || !d.data) throw new Error('bad reply');
+    return pickClip(d.data.map(r => ({ artist: r.artist?.name || '', title: r.title || '', album: r.album?.title, url: r.preview })), s);
+  } }
+];
+const down = new Set(), clips = new Map();
+// Resolves to {url, source}, or null when the services answer but have no matching clip. Throws when none can be reached.
+function findClip(song) {
+  if (!clips.has(song.id)) {
+    const job = (async () => {
+      let reached = false;
+      for (const src of [...SOURCES].sort((a, b) => down.has(a.name) - down.has(b.name))) {
+        try { const url = await src.find(song); reached = true; down.delete(src.name); if (url) return { url, source: src.name }; }
+        catch { down.add(src.name); }
+      }
+      if (!reached) throw new Error('No music service could be reached. Check your connection.');
+      return null;
+    })();
+    clips.set(song.id, job); job.catch(() => clips.delete(song.id));
+  }
+  return clips.get(song.id);
+}
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+const Player = {
+  el: document.getElementById('au'), state: 'idle', count: 0, limit: 30, run: 0, on: () => {}, tick: () => {},
+  set(s) { this.state = s; this.on(); },
+  init() {
+    this.el.ontimeupdate = () => { if (this.state === 'playing') { this.tick(); if (this.el.currentTime >= this.limit) { this.el.pause(); this.set('ended'); } } };
+    this.el.onended = () => { if (this.state === 'playing') this.set('ended'); };
+    // iOS or a lock-screen button may pause us
+    this.el.onpause = () => { if (this.state === 'playing' && !this.el.ended && this.el.currentTime < this.limit) this.set('paused'); };
+    if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Mystery song', artist: 'Claudester' });
+  },
+  reset() { this.run++; this.state = 'idle'; this.el.pause(); },
+  // Call from a tap: iPhone only lets an <audio> element play later if a tap has started it once.
+  unlock() { this.el.src = SILENCE; this.el.play().catch(() => {}); },
+  async begin(getUrl, seconds = 3) {
+    const run = ++this.run; this.unlock(); this.count = seconds; this.set('count');
+    const wait = (async () => { for (; this.count > 0; this.count--) { this.on(); await new Promise(r => setTimeout(r, 1000)); if (run !== this.run) return; } })();
+    const url = await getUrl(); await wait;
+    if (run !== this.run) return;
+    this.el.src = url; await this.go(run);
+  },
+  async go(run = this.run) {
+    try { await this.el.play(); if (run === this.run) this.set('playing'); }
+    catch (e) { if (run !== this.run) return; if (e.name === 'NotAllowedError') this.set('ready'); else { this.set('idle'); throw new Error('This clip would not play.'); } }
+  },
+  pause() { this.state = 'paused'; this.el.pause(); this.on(); },
+  replay() { this.el.currentTime = 0; return this.go(); }
+};
+Player.init();
+</script>
+
+<script id="ui">
+{
+const E = createEngine(SONGS), $ = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const film = () => opt.deck === 'film', packs = () => film() ? ['film'] : opt.packs;
+const span = deck => { const y = SONGS.filter(s => (s.pack === 'film') === (deck === 'film')).map(s => s.year); return [Math.min(...y), Math.max(...y)]; };
+let MIN, MAX;
+const DECK = 3; // raise DECK whenever the song list changes: it retires saved games
+const DEF = { deck: 'hits', names: ['Player 1', 'Player 2'], mode: 'original', win: 10, start: 2, max: 5, trade: true, clip: 30, packs: ['intl', 'it'], from: 0, to: 9999 };
+let opt = { ...DEF, ...load('annata.opt', {}) };
+[MIN, MAX] = span(opt.deck);
+let g = load('annata.game', null);
+if (g && g.v !== DECK) g = null;
+let sel = null, caller = null, named = [], sheet = null, bought = null, err = '', check = '', intro = false, sure = false, misses = 0;
+
+const COLORS = { 193: '#4a4a4a', 194: '#4a4a4a', 195: '#8a3b12', 196: '#b3261e', 197: '#a8480a', 198: '#c2185b', 199: '#6a2bb0', 200: '#1d4ed8', 201: '#00695c', 202: '#1b1420' };
+const card = (id, big) => { const s = SONGS[id]; return `<div class="card ${big ? 'big' : ''}" style="background:${COLORS[Math.floor(s.year / 10)]}"><b>${s.year}</b><span><strong>${esc(s.title)}</strong>${esc(s.artist)}${s.films ? `<em>${s.films.map(esc).join(big ? '<br>' : ' · ')}</em>` : ''}</span></div>`; };
+const yr = id => SONGS[id].year;
+const gapText = (tl, i) => i === 0 ? `Before ${yr(tl[0])}` : i === tl.length ? `After ${yr(tl[i - 1])}` : yr(tl[i - 1]) === yr(tl[i]) ? `Also ${yr(tl[i])}` : `Between ${yr(tl[i - 1])} and ${yr(tl[i])}`;
+const timeline = (tl, gapFn) => { let h = ''; for (let i = 0; i <= tl.length; i++) { h += gapFn ? gapFn(i) : ''; if (i < tl.length) h += card(tl[i]); } return `<div class="tl">${h}</div>`; };
+const bar = h => `<div class="bar"><div>${h}</div></div>`;
+const step = (k, label, hint = '') => `<div class="line"><span>${label}${hint && `<br><small>${hint}</small>`}</span><span class="step"><button data-a="dec" data-k="${k}" aria-label="Less: ${label}">−</button><b>${opt[k]}</b><button data-a="inc" data-k="${k}" aria-label="More: ${label}">+</button></span></div>`;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+function clamp() {
+  [MIN, MAX] = span(opt.deck);
+  const co = opt.mode === 'coop';
+  opt.win = Math.min(20, Math.max(2, opt.win)); opt.max = Math.min(10, Math.max(co ? 1 : 0, opt.max));
+  opt.from = Math.max(MIN, Math.min(MAX - 4, opt.from)); opt.to = Math.min(MAX, Math.max(opt.from + 4, opt.to));
+  opt.start = Math.min(opt.max, Math.max(co ? 1 : 0, opt.start));
+}
+const filmTip = (s, asked, ex) => !s.films || !asked ? '' : s.theme
+  ? `<div class="tip">Movie guess is enough${ex ? ', plus the year' : ''}</div><p>It is a theme, so nobody needs the song title.</p>`
+  : '<p>Any other movie or series that uses this song counts too.</p>';
+const inPack = () => SONGS.filter(s => packs().includes(s.pack));
+const presets = () => [['All', MIN, MAX], [film() ? '30s–70s' : '50s–70s', MIN, 1979], ['80s–90s', 1980, 1999], ['2000s on', 2000, MAX]];
+function yearsView() {
+  const all = inPack(), n = all.filter(s => s.year >= opt.from && s.year <= opt.to).length, count = {};
+  all.forEach(s => count[s.year] = (count[s.year] || 0) + 1);
+  const top = Math.max(...Object.values(count)), ys = Array.from({ length: MAX - MIN + 1 }, (_, i) => MIN + i);
+  const pick = (k, label) => `<label class="grow">${label}<select id="${k}" data-year="${k}">${ys.map(y => `<option ${y === opt[k] ? 'selected' : ''}>${y}</option>`).join('')}</select></label>`;
+  const want = (opt.mode === 'coop' ? 1 : opt.names.length) * opt.win;
+  return `<h3>Years</h3><div class="hist" aria-hidden="true">${ys.map(y => `<i class="${y >= opt.from && y <= opt.to ? 'in' : ''}" style="height:${Math.max(4, (count[y] || 0) / top * 100)}%"></i>`).join('')}</div>
+  <div class="row">${pick('from', 'From')}${pick('to', 'To')}</div>
+  <div class="seg" style="margin-top:8px">${presets().map(([l, a, b], i) => { const on = opt.from === a && opt.to === b; return `<button data-a="preset" data-k="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}">${l}</button>`; }).join('')}</div>
+  <p style="margin-top:10px"><b>${n} songs</b> to play with.${n < want ? ' That is a small deck for these rules: songs may come back, and if they run out the most cards wins.' : ''}</p>`;
+}
+function setupView() {
+  const co = opt.mode === 'coop', dead = opt.max < TRADE;
+  return `<h1>Claudester</h1><p>Hear a song. Put it in the right place in time.</p>
+  <h3>Songs</h3><div class="seg">${[['hits', 'Greatest hits'], ['film', 'Movies & TV']].map(([k, l]) => `<button data-a="deck" data-k="${k}" class="${opt.deck === k ? 'on' : ''}" aria-pressed="${opt.deck === k}">${esc(l)}</button>`).join('')}</div>${film() ? '<p>Every song comes from a movie or TV series. Place it by the year of the song, not of the movie.</p>' : ''}
+  <h3>Difficulty</h3><div class="seg">${Object.entries(MODES).map(([k, m]) => `<button data-a="mode" data-k="${k}" class="${opt.mode === k ? 'on' : ''}" aria-pressed="${opt.mode === k}">${m.label}</button>`).join('')}</div><p>${film() && MODES[opt.mode].film || MODES[opt.mode].text}</p>
+  ${co ? '' : `<h3>Players or teams</h3><div class="tl">${opt.names.map((n, i) => `<div class="row"><input id="name-${i}" data-i="${i}" maxlength="16" value="${esc(n)}" aria-label="Name of player ${i + 1}" autocomplete="off">${opt.names.length > 2 ? `<button data-a="drop" data-k="${i}" aria-label="Remove ${esc(n)}">✕</button>` : ''}</div>`).join('')}${opt.names.length < 8 ? '<button data-a="add">Add player</button>' : ''}</div>`}
+  <h3>Rules</h3>
+  ${step('win', 'Cards to win', 'Includes your first card')}
+  ${step('start', 'Starting tokens')}
+  ${co ? '' : step('max', 'Maximum tokens')}
+  ${co ? '' : `<div class="line"><span>Trade ${TRADE} tokens for a free card${dead ? `<br><small>Needs a maximum of at least ${TRADE}</small>` : ''}</span><button data-a="trade" ${dead ? 'disabled' : ''} class="${opt.trade && !dead ? 'on' : ''}" aria-pressed="${opt.trade && !dead}">${opt.trade && !dead ? 'On' : 'Off'}</button></div>`}
+  ${film() ? '' : `<h3>Music</h3>
+  <div class="seg">${[['intl', 'International'], ['it', 'Italian']].map(([k, l]) => `<button data-a="pack" data-k="${k}" class="${opt.packs.includes(k) ? 'on' : ''}" aria-pressed="${opt.packs.includes(k)}">${l}</button>`).join('')}</div>`}
+  ${yearsView()}
+  <h3>Clip length</h3>
+  <div class="seg">${[10, 20, 30].map(n => `<button data-a="clip" data-k="${n}" class="${opt.clip === n ? 'on' : ''}" aria-pressed="${opt.clip === n}">${n} s</button>`).join('')}</div>
+  <p></p><button data-a="check" style="width:100%">Test the sound</button>${check ? `<div class="note" role="status">${esc(check)}</div>` : ''}
+  ${err ? `<div class="note" role="alert">${esc(err)}</div>` : ''}
+  ${bar('<button class="main" data-a="start">Start game</button>')}`;
+}
+const playersBar = () => `<div class="players">${g.players.map(p => `<button data-a="sheet" data-k="${p.id}" class="${p.id === g.turn ? 'on' : ''}">${esc(p.name)}<small>${plural(p.cards.length, 'card')} · ${plural(p.tokens, 'token')}</small></button>`).join('')}<button data-a="menu">Menu</button></div>`;
+function disc() {
+  const s = Player.state, t = { idle: g.heard ? 'Replay' : 'Play', count: Player.count || '…', playing: 'Pause', paused: 'Resume', ended: 'Replay', ready: 'Tap' }[s];
+  return `<div class="deck"><button class="disc ${s === 'playing' ? 'spin' : ''} ${s === 'count' ? 'count' : ''}" data-a="disc" aria-label="${s === 'count' ? 'Cancel countdown' : t}"><span>${t}</span></button><div class="prog"><i id="pg"></i></div></div>`;
+}
+function gameView() {
+  const p = E.active(g), tl = p.cards, co = E.coop(g), nm = esc(p.name);
+  if (g.phase === 'over') {
+    const w = g.winners.map(i => esc(g.players[i].name));
+    return `<h1>${co ? (w.length ? 'You win!' : 'Out of luck') : w.length > 1 ? 'It is a tie' : w[0] + ' wins!'}</h1><p>${w.length > 1 ? w.join(' and ') + ' share the win.' : co && !w.length ? `You collected ${plural(tl.length, 'card')}.` : `${plural(g.players[g.winners[0]].cards.length, 'card')} on the timeline.`}</p>
+    ${g.result ? '<h3>Last song</h3>' + card(g.song) : ''}${g.players.map(q => `<h3>${esc(q.name)}</h3>${timeline(q.cards)}`).join('')}${bar('<button class="main" data-a="again">New game</button>')}`;
+  }
+  if (intro) return `<h2>${nm} goes first</h2><p>Everyone drew a card. The oldest one starts${g.starters.filter(s => s.year === Math.min(...g.starters.map(x => x.year))).length > 1 ? ', after a tie-break draw' : ''}.</p><div class="tl">${g.starters.map(s => `<div class="line"><span>${esc(g.players[s.id].name)}</span><b style="font-size:26px">${s.year}</b></div>`).join('')}</div>${bar('<button class="main" data-a="intro">Begin</button>')}`;
+  let h = playersBar();
+  if (g.phase === 'listen') {
+    h += `<h2>${co ? 'Where does it go?' : nm + ', your turn'}</h2>${disc()}${err ? `<div class="note" role="alert">${esc(err)}</div>` : ''}
+    ${g.heard ? `<p>Say ${g.opt.deck === 'film' ? 'the song title and a movie or series that uses it' : 'the artist and title'} out loud if you know them, then choose a place.</p>` : '<p>Press Play. The song starts after a three-second countdown.</p>'}
+    ${timeline(tl, i => `<button class="gap ${sel === i ? 'sel' : ''}" data-a="gap" data-k="${i}" ${g.heard ? '' : 'disabled'} aria-pressed="${sel === i}">${gapText(tl, i)}</button>`)}
+    ${bar(`<div class="row">${co ? '' : `<button data-a="skip" ${g.heard && E.canSkip(g) ? '' : 'disabled'}>Skip, 1 token</button>`}<button class="main grow" data-a="place" ${sel === null ? 'disabled' : ''}>Place it here</button></div>`)}`;
+  } else if (g.phase === 'calls') {
+    const can = g.players.filter(q => E.canCall(g, q.id));
+    const who = i => i === g.gap ? p.name : g.calls.some(c => c.gap === i) ? g.players[g.calls.find(c => c.gap === i).pid].name : null;
+    h += caller !== null ? `<h2>${esc(g.players[caller].name)}, where does it belong?</h2><p>This costs 1 token, right or wrong.</p>` : `<h2>${co ? 'All agreed?' : 'Anyone want to steal?'}</h2>${co ? '' : `<p>Think ${nm} is wrong? Shout "Steal!" The fastest goes first and picks a different place.</p>`}`;
+    if (caller === null) h += `<div class="row wrap" style="margin-bottom:12px">${can.map(q => `<button class="hot" data-a="caller" data-k="${q.id}">${esc(q.name)} steals</button>`).join('')}${!co && !can.length && !g.calls.length ? '<span>Nobody can steal: no tokens.</span>' : ''}</div>`;
+    h += disc() + timeline(tl, i => who(i) !== null ? `<div class="card" style="background:var(--paper);color:var(--ink)"><b>?</b><span><strong>${esc(who(i))}</strong>${gapText(tl, i)}</span></div>` : caller !== null ? `<button class="gap" data-a="call" data-k="${i}">${gapText(tl, i)}</button>` : '');
+    h += bar(caller !== null ? '<button class="main" data-a="nocall">Never mind</button>' : `<div class="row">${g.calls.length ? '' : '<button data-a="unplace">Change place</button>'}<button class="main grow" data-a="reveal">Reveal the song</button></div>`);
+  } else if (g.phase === 'judge') {
+    const ask = E.judgeList(g), s = SONGS[g.song], ex = g.opt.mode === 'expert';
+    const parts = s.films ? (s.theme ? ['movie'] : ['song title', 'a movie']) : ['artist', 'title']; if (ex) parts.push('exact year');
+    const what = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0];
+    h += `<h2>It was…</h2>${card(g.song, 1)}${filmTip(s, ask.length, ex)}`;
+    if (ask.length) h += `<h3>Who said the ${what} correctly?</h3><div class="tl">${ask.map(i => `<button data-a="named" data-k="${i}" class="${named.includes(i) ? 'on' : ''}" aria-pressed="${named.includes(i)}">${esc(g.players[i].name)}${named.includes(i) ? ' ✓' : ''}</button>`).join('')}</div><p>Tap to mark, or leave blank for nobody.</p>`;
+    h += bar('<button class="main" data-a="resolve">See who gets it</button>');
+  } else {
+    const r = g.result, to = r.to === null ? null : g.players[r.to];
+    const head = to === null ? (r.placed ? 'Right place, but not named' : 'Wrong place') : co ? 'Correct!' : to.id === g.turn ? `${esc(to.name)} keeps it` : `${esc(to.name)} steals it!`;
+    h += `<h2>${head}</h2>${card(g.song, 1)}<p>${to === null ? 'The card is discarded.' : ''}${r.lost ? ' You lose a token.' : ''}${r.token ? ` ${nm} earns a token.` : ''}</p>${disc()}<h3>${esc((to || p).name)}</h3>${timeline((to || p).cards)}`;
+    h += bar(`<button class="main" data-a="next">${co ? 'Next song' : 'Pass to ' + esc(g.players[(g.turn + 1) % g.players.length].name)}</button>`);
+  }
+  return h;
+}
+function sheetView() {
+  if (sheet === null) return '';
+  let h;
+  if (sheet === 'menu') h = `<h2>Menu</h2><p>${g.opt.deck === 'film' ? 'Movies &amp; TV · ' : ''}${MODES[g.opt.mode].label} · ${g.opt.win} cards to win${E.coop(g) ? '' : ` · up to ${plural(g.opt.max, 'token')}`} · ${g.opt.from}–${g.opt.to}</p><div class="tl"><button class="${sure ? 'hot' : ''}" data-a="quit">${sure ? 'Tap again to end this game' : 'End game'}</button><button class="main" data-a="close">Back to the game</button></div>`;
+  else {
+    const p = g.players[sheet];
+    h = `<h2>${esc(p.name)}</h2><p>${plural(p.cards.length, 'card')} of ${g.opt.win} · ${plural(p.tokens, 'token')}</p>${bought !== null ? '<p><b>New card:</b></p>' + card(bought) + '<p></p>' : ''}
+    ${g.opt.trade && !E.coop(g) ? `<button class="hot" style="width:100%;margin-bottom:12px" data-a="buy" ${E.canTrade(g, p.id) ? '' : 'disabled'}>Trade ${TRADE} tokens for a card</button>` : ''}${g.opt.trade && !E.coop(g) && p.tokens >= TRADE && !E.canTrade(g, p.id) ? '<p>Trading closes once the song has been heard. It reopens after the result.</p>' : ''}${timeline(p.cards)}<p></p><button class="main" data-a="close">Close</button>`;
+  }
+  return `<div class="sheet" data-a="close"><div role="dialog" aria-modal="true">${h}</div></div>`;
+}
+let shown = '';
+function render() {
+  const inner = document.querySelector('.sheet>div')?.scrollTop, pl = document.querySelector('.players')?.scrollLeft;
+  $.innerHTML = (g ? gameView() : setupView()) + sheetView();
+  const key = g ? g.phase + g.turn + g.song + intro : 'setup';
+  if (key !== shown) { shown = key; scrollTo(0, 0); }
+  if (inner) { const d = document.querySelector('.sheet>div'); if (d) d.scrollTop = inner; }
+  if (pl) { const d = document.querySelector('.players'); if (d) d.scrollLeft = pl; }
+  tick();
+}
+const tick = () => { const b = document.getElementById('pg'); if (b) b.style.width = ['playing', 'paused', 'ended'].includes(Player.state) ? Math.min(100, Player.el.currentTime / Player.limit * 100) + '%' : 0; };
+Player.on = render; Player.tick = tick;
+const commit = () => save('annata.game', g);
+function fresh() { Player.reset(); sel = null; caller = null; named = []; err = ''; misses = 0; prefetch(); }
+// Look up this song and the next one ahead of time, so Play is quick.
+function prefetch() { if (!g || g.phase === 'over') return; const ids = [g.song, g.deck.at(-1)].filter(x => x != null); ids.reduce((p, id) => p.then(() => findClip(SONGS[id])).catch(() => {}), Promise.resolve()); }
+
+// Songs with no clip are swapped silently and free of charge, only before anyone has heard them.
+async function clipForCurrent() {
+  for (;;) {
+    const c = await findClip(SONGS[g.song]);
+    if (c) return c.url;
+    if (g.phase !== 'listen' || g.heard) throw new Error('No clip found for this song.');
+    if (++misses > 8) throw new Error('Too many songs in a row have no clip. Try again in a minute.');
+    E.replaceSong(g); commit();
+    if (g.phase === 'over') throw new Error('No songs left.');
+  }
+}
+async function playSong() {
+  err = ''; Player.limit = g.opt.clip;
+  const game = g, at = g.turn + g.phase, run = Player.run + 1;
+  try {
+    await Player.begin(clipForCurrent, g.heard ? 0 : 3);
+    if (g === game && run === Player.run && g.turn + g.phase === at && ['playing', 'ready'].includes(Player.state)) { E.hear(g); commit(); misses = 0; prefetch(); render(); }
+  } catch (e) { if (g === game && run === Player.run) { Player.reset(); clips.delete(g.song); misses = 0; err = e.message + ' Press Play to try again.'; render(); } }
+}
+async function soundCheck() {
+  check = 'Looking for a clip…'; Player.limit = 5; Player.reset(); render();
+  const s = SONGS.find(x => x.title === 'Dancing Queen'); let src = '';
+  try {
+    await Player.begin(async () => { const c = await findClip(s); if (!c) throw new Error('The service answered, but had no clip.'); src = c.source; return c.url; }, 0);
+    check = Player.state === 'playing' ? `Working. You should hear ABBA for five seconds, from ${src}.` : 'The clip was found, but the phone blocked it. Tap Test the sound again.';
+  } catch (e) { check = 'Not working: ' + e.message; Player.reset(); }
+  render();
+}
+const A = {
+  deck(k) { if (k === opt.deck) return; opt.deck = k; [opt.from, opt.to] = span(k); },
+  mode(k) { opt.mode = k; opt.start = MODES[k].start; opt.max = Math.max(opt.max, opt.start); },
+  add() { opt.names.push('Player ' + (opt.names.length + 1)); }, drop(k) { opt.names.splice(+k, 1); },
+  inc(k) { opt[k]++; }, dec(k) { opt[k]--; }, trade() { opt.trade = !opt.trade; }, clip(k) { opt.clip = +k; },
+  pack(k) { const h = opt.packs.includes(k); if (h && opt.packs.length === 1) return; opt.packs = h ? opt.packs.filter(x => x !== k) : [...opt.packs, k]; },
+  preset(k) { [, opt.from, opt.to] = presets()[k]; },
+  check() { soundCheck(); },
+  start() {
+    opt.names = opt.names.map((n, i) => n.trim() || 'Player ' + (i + 1));
+    try { g = E.newGame(JSON.parse(JSON.stringify({ ...opt, packs: packs() }))); g.v = DECK; intro = !!g.starters; check = ''; fresh(); } catch (e) { err = e.message; }
+  },
+  intro() { intro = false; },
+  disc() {
+    const s = Player.state;
+    if (s === 'playing') Player.pause();
+    else if (s === 'count') Player.reset();
+    else if (s === 'paused' || s === 'ready') Player.go().catch(() => {});
+    else if (s === 'ended') Player.replay().catch(() => {});
+    else playSong();
+  },
+  gap(k) { sel = +k; }, place() { E.place(g, sel); }, unplace() { E.unplace(g); },
+  skip() { E.skip(g); fresh(); },
+  caller(k) { caller = +k; }, nocall() { caller = null; }, call(k) { E.call(g, caller, +k); caller = null; },
+  reveal() { E.reveal(g); named = []; if (!E.judgeList(g).length) E.resolve(g, []); },
+  named(k) { k = +k; named = named.includes(k) ? named.filter(x => x !== k) : [...named, k]; },
+  resolve() { E.resolve(g, named); }, next() { E.next(g); fresh(); },
+  sheet(k) { sheet = +k; bought = null; }, menu() { sheet = 'menu'; sure = false; }, close() { sheet = null; bought = null; },
+  buy() { const mine = sheet === g.turn; bought = E.trade(g, sheet); if (mine) sel = null; if (g.phase === 'over') { sheet = null; Player.reset(); } },
+  quit() { if (!sure) { sure = true; return; } sheet = null; g = null; Player.reset(); }, again() { g = null; Player.reset(); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  if (b.classList.contains('sheet') && e.target !== b) return;
+  try { A[b.dataset.a](b.dataset.k); } catch (x) { err = x.message; }
+  if (!g) clamp();
+  save('annata.opt', opt); commit(); render();
+});
+document.addEventListener('input', e => { if (e.target.dataset.i) { opt.names[e.target.dataset.i] = e.target.value; save('annata.opt', opt); } });
+document.addEventListener('change', e => {
+  const k = e.target.dataset.year; if (!k) return;
+  opt[k] = +e.target.value;
+  // keep at least five years, moving the other end if needed
+  if (k === 'from') { opt.from = Math.min(opt.from, MAX - 4); opt.to = Math.max(opt.to, opt.from + 4); }
+  else { opt.to = Math.max(opt.to, MIN + 4); opt.from = Math.min(opt.from, opt.to - 4); }
+  save('annata.opt', opt); render();
+});
+clamp(); render(); prefetch();
+}
+</script>
+</body>
+</html>
